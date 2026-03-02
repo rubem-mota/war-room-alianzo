@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>War Room Alianzo | Rubem Mota (Completo)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        
+        /* Sidebar Transitions */
+        .sidebar { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Card Hover Effects */
+        .hover-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .hover-card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+
+        /* Tab Logic */
+        .hidden-content { display: none; opacity: 0; transition: opacity 0.3s ease-in; }
+        .visible-content { display: block; opacity: 1; }
+        .active-nav { background-color: #eff6ff; color: #1d4ed8; border-right: 4px solid #1d4ed8; font-weight: 700; }
+        
+        /* Details/Summary Animation */
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] summary ~ * { animation: sweep .3s ease-in-out; }
+        @keyframes sweep { 0%    {opacity: 0; margin-top: -10px} 100%  {opacity: 1; margin-top: 0px} }
+
+        /* Table Styles */
+        .table-custom th { background-color: #1e293b; color: white; text-align: left; padding: 12px; }
+        .table-custom td { border-bottom: 1px solid #e2e8f0; padding: 12px; vertical-align: top; }
+        .table-custom tr:nth-child(even) { background-color: #f8fafc; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR DE NAVEGAÇÃO -->
+    <aside class="sidebar w-72 bg-white border-r border-gray-200 flex flex-col justify-between hidden md:flex z-20 h-full">
+        <div>
+            <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
+                <h1 class="text-xl font-extrabold tracking-tight"><i class="fas fa-chess-rook text-blue-400 mr-2"></i>WAR ROOM</h1>
+                <p class="text-xs text-blue-200 mt-1 uppercase tracking-widest">Prep. Alianzo | Rubem Mota</p>
+            </div>
+            <nav class="mt-4 space-y-1 overflow-y-auto max-h-[calc(100vh-200px)]">
+                <a href="#" onclick="switchTab('home')" id="nav-home" class="flex items-center px-6 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-600 active-nav transition-colors">
+                    <i class="fas fa-crosshairs w-6"></i> Estratégia Central
+                </a>
+                <a href="#" onclick="switchTab('ellevti')" id="nav-ellevti" class="flex items-center px-6 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+                    <i class="fas fa-microchip w-6"></i> Dossiê Ellévti (Tech)
+                </a>
+                <a href="#" onclick="switchTab('cases')" id="nav-cases" class="flex items-center px-6 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+                    <i class="fas fa-trophy w-6"></i> 3 Cases de Sucesso
+                </a>
+                <a href="#" onclick="switchTab('qa-deep')" id="nav-qa-deep" class="flex items-center px-6 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+                    <i class="fas fa-fire w-6"></i> 20 Perguntas (Completo)
+                </a>
+                <a href="#" onclick="switchTab('reverse-qa')" id="nav-reverse-qa" class="flex items-center px-6 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+                    <i class="fas fa-comments w-6"></i> 12 Perguntas aos Gestores
+                </a>
+                <a href="#" onclick="switchTab('products')" id="nav-products" class="flex items-center px-6 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+                    <i class="fas fa-box-open w-6"></i> Produtos Deep-Dive
+                </a>
+                <a href="#" onclick="switchTab('glossary')" id="nav-glossary" class="flex items-center px-6 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+                    <i class="fas fa-book w-6"></i> Glossários Técnicos
+                </a>
+                <a href="#" onclick="switchTab('5w2h')" id="nav-5w2h" class="flex items-center px-6 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+                    <i class="fas fa-calendar-check w-6"></i> Plano 5W2H (90 Dias)
+                </a>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-gray-100 bg-gray-50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shadow-lg">RM</div>
+                <div>
+                    <p class="text-sm font-bold text-gray-900">Rubem Mota</p>
+                    <p class="text-xs text-gray-500">Executivo Sênior</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MOBILE HEADER -->
+    <div class="md:hidden fixed w-full bg-slate-900 text-white z-30 p-4 flex justify-between items-center shadow-md">
+        <span class="font-bold"><i class="fas fa-chess-rook text-blue-400"></i> War Room</span>
+        <button onclick="toggleSidebar()" class="text-white focus:outline-none"><i class="fas fa-bars fa-lg"></i></button>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-10 pt-20 md:pt-10 bg-slate-50">
+        
+        <!-- ================= HOME / DASHBOARD ================= -->
+        <div id="home" class="content-section visible-content">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-800">Painel de Comando</h2>
+                <p class="text-slate-500">Visão geral da estratégia para conquista da vaga na Alianzo.</p>
+            </header>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-600 hover-card">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-blue-100 p-3 rounded-lg text-blue-600"><i class="fas fa-database fa-lg"></i></div>
+                        <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded uppercase">Diferencial</span>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">O Fator Data Science</h3>
+                    <p class="text-sm text-gray-600">Sua graduação em Ciência de Dados não é um detalhe. É a ponte com o "Novo Momento" da Alianzo (Tech + Serviços). Use isso em todas as respostas.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-emerald-500 hover-card">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-emerald-100 p-3 rounded-lg text-emerald-600"><i class="fas fa-handshake fa-lg"></i></div>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-1 rounded uppercase">Posicionamento</span>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Farmer Hunter</h3>
+                    <p class="text-sm text-gray-600">Você não é só relacionamento. Você é o Farmer que *caça dentro da base*. Upsell, Cross-sell e blindagem de carteira são suas armas.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-indigo-600 hover-card">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-indigo-100 p-3 rounded-lg text-indigo-600"><i class="fas fa-cogs fa-lg"></i></div>
+                        <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2 py-1 rounded uppercase">Fit Cultural</span>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Processo & Método</h3>
+                    <p class="text-sm text-gray-600">O gestor Lucas Paiva é focado em <i>Growth Machine</i>. Fale a língua dele: KPIs, CRM, Previsibilidade, Cadência.</p>
+                </div>
+            </div>
+
+            <!-- Mapa Mental em CSS -->
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+                <h3 class="font-bold text-slate-800 mb-6 text-center text-lg">🗺️ Mapa Mental da Narrativa (A Conexão Lógica)</h3>
+                <div class="flex justify-center min-w-[600px]">
+                    <div class="flex flex-col items-center space-y-4">
+                        <!-- Nível 1 -->
+                        <div class="bg-slate-800 text-white px-6 py-3 rounded-lg font-bold shadow-lg">RUBEM MOTA (A Solução)</div>
+                        <div class="h-6 w-0.5 bg-slate-300"></div>
+                        
+                        <!-- Nível 2 -->
+                        <div class="flex gap-8">
+                            <div class="flex flex-col items-center">
+                                <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded border border-blue-200 font-semibold text-sm">Passado (20 Anos)</div>
+                                <div class="h-4 w-0.5 bg-slate-300"></div>
+                                <div class="bg-white p-3 rounded shadow text-xs text-center border w-40">
+                                    <p class="font-bold">Segurança & Senioridade</p>
+                                    <p class="text-gray-500 mt-1">C-Level Experience (Cebrace/Zeiss)</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center">
+                                <div class="bg-purple-100 text-purple-800 px-4 py-2 rounded border border-purple-200 font-semibold text-sm">Presente (Estudos)</div>
+                                <div class="h-4 w-0.5 bg-slate-300"></div>
+                                <div class="bg-white p-3 rounded shadow text-xs text-center border w-40">
+                                    <p class="font-bold">Ciência de Dados</p>
+                                    <p class="text-gray-500 mt-1">Análise, CRM, Previsibilidade</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center">
+                                <div class="bg-emerald-100 text-emerald-800 px-4 py-2 rounded border border-emerald-200 font-semibold text-sm">Futuro (Alianzo)</div>
+                                <div class="h-4 w-0.5 bg-slate-300"></div>
+                                <div class="bg-white p-3 rounded shadow text-xs text-center border w-40">
+                                    <p class="font-bold">Consultoria Tech</p>
+                                    <p class="text-gray-500 mt-1">Vender Gestão + Tecnologia</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= ELLÉVTI (TECH) ================= -->
+        <div id="ellevti" class="content-section hidden-content">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-slate-800">Dossiê Ellévti & Tecnologia</h2>
+                <p class="text-slate-500">Por que a aquisição da Ellévti muda o jogo para você.</p>
+            </header>
+
+            <div class="bg-gradient-to-r from-violet-600 to-indigo-600 rounded-xl p-8 text-white shadow-lg mb-8">
+                <div class="flex items-start gap-6">
+                    <div class="bg-white/20 p-4 rounded-lg"><i class="fas fa-microchip fa-2x"></i></div>
+                    <div>
+                        <h3 class="text-2xl font-bold mb-2">O Que é a Ellévti?</h3>
+                        <p class="text-indigo-100 leading-relaxed">
+                            A Ellévti não é uma empresa de contabilidade. É uma empresa de <b>Inteligência de Dados e Tecnologia (BI)</b>. 
+                            A Alianzo a comprou para deixar de ser uma consultoria que entrega "papel/PDF" e passar a entregar "Dashboards e Software".
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="font-bold text-lg text-slate-800 mb-4 border-b pb-2">🔍 O Que Eles Fazem?</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-check-circle text-violet-600 mt-1"></i>
+                            <div>
+                                <span class="font-bold text-slate-700">Business Intelligence (BI):</span>
+                                <p class="text-sm text-slate-500">Transformam dados financeiros em Dashboards visuais (Power BI) para o empresário tomar decisão.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-check-circle text-violet-600 mt-1"></i>
+                            <div>
+                                <span class="font-bold text-slate-700">Automação de Processos:</span>
+                                <p class="text-sm text-slate-500">Usam tecnologia para automatizar tarefas repetitivas do financeiro (Robôs/RPA).</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-check-circle text-violet-600 mt-1"></i>
+                            <div>
+                                <span class="font-bold text-slate-700">Consultoria de Dados:</span>
+                                <p class="text-sm text-slate-500">Ajudam empresas a estruturar seus dados para não "voarem às cegas".</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 bg-yellow-50 border-yellow-200">
+                    <h4 class="font-bold text-lg text-yellow-800 mb-4 border-b border-yellow-200 pb-2">💡 Seu Argumento de Ouro</h4>
+                    <p class="text-sm text-slate-700 mb-4 font-medium italic">
+                        "Lucas, eu estudei a aquisição da Ellévti. Isso foi decisivo para eu me candidatar. Como estudante de Ciência de Dados, eu entendo que o futuro da consultoria é entregar inteligência, não apenas braço operacional."
+                    </p>
+                    <div class="bg-white p-4 rounded border border-yellow-200">
+                        <p class="text-xs font-bold text-yellow-800 mb-2">POR QUE ISSO É IMPORTANTE?</p>
+                        <p class="text-xs text-slate-600">
+                            A maioria dos vendedores "antigos" tem medo de tecnologia. Você, ao cursar Dados, mostra que está preparado para vender esse novo portfólio Tech da Alianzo. <b>Você é o vendedor híbrido que eles precisam.</b>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= CASES DE SUCESSO (STAR) ================= -->
+        <div id="cases" class="content-section hidden-content">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-slate-800">3 Cases de Sucesso (Método STAR)</h2>
+                <p class="text-slate-500">Histórias prontas para responder "Conte-me uma vez que..."</p>
+            </header>
+
+            <div class="space-y-8">
+                <!-- Case 1: GM Financial -->
+                <div class="bg-white rounded-xl shadow border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-800 p-4 flex justify-between items-center text-white">
+                        <h3 class="font-bold"><i class="fas fa-chart-line text-green-400 mr-2"></i> CASE 1: Recorde em Tempo Recorde (Hunter/Ramp-up)</h3>
+                        <span class="text-xs bg-white/20 px-2 py-1 rounded">GM Financial</span>
+                    </div>
+                    <div class="p-6 grid md:grid-cols-4 gap-4 text-sm">
+                        <div class="bg-slate-50 p-3 rounded">
+                            <p class="font-bold text-blue-600 mb-1">SITUAÇÃO (S)</p>
+                            <p>Assumi a região Centro-Oeste com a missão de expandir a GM Fleet. A região tinha potencial, mas a penetração nos dealers era baixa.</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded">
+                            <p class="font-bold text-blue-600 mb-1">TAREFA (T)</p>
+                            <p>Precisava ganhar a confiança dos donos de concessionárias e treinar as equipes para vender o produto financeiro, não só o carro.</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded">
+                            <p class="font-bold text-blue-600 mb-1">AÇÃO (A)</p>
+                            <p>Fiz um diagnóstico (Data-driven) de quais dealers tinham maior fluxo. Foquei 80% do tempo neles. Treinei os vendedores na ponta para oferecer o produto.</p>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded border border-green-200">
+                            <p class="font-bold text-green-700 mb-1">RESULTADO (R)</p>
+                            <p>Em apenas <b>3 meses (90 dias)</b>, atingi o maior resultado histórico de vendas (volume e receita) da região desde o início da operação.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case 2: Cebrace -->
+                <div class="bg-white rounded-xl shadow border border-slate-200 overflow-hidden">
+                    <div class="bg-blue-800 p-4 flex justify-between items-center text-white">
+                        <h3 class="font-bold"><i class="fas fa-seedling text-green-400 mr-2"></i> CASE 2: Crescimento na Base (Farmer/Upsell)</h3>
+                        <span class="text-xs bg-white/20 px-2 py-1 rounded">Cebrace</span>
+                    </div>
+                    <div class="p-6 grid md:grid-cols-4 gap-4 text-sm">
+                        <div class="bg-slate-50 p-3 rounded">
+                            <p class="font-bold text-blue-600 mb-1">SITUAÇÃO (S)</p>
+                            <p>Carteira de clientes estável faturando R$ 6 Milhões/mês. Clientes compravam muito o "básico" (commodities) com margem baixa.</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded">
+                            <p class="font-bold text-blue-600 mb-1">TAREFA (T)</p>
+                            <p>Aumentar o faturamento sem necessariamente abrir centenas de clientes novos, mas sim rentabilizando os atuais.</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded">
+                            <p class="font-bold text-blue-600 mb-1">AÇÃO (A)</p>
+                            <p>Consultoria técnica. Mostrei aos clientes que se eles vendessem vidros especiais (valor agregado), eles também lucrariam mais. Fiz o JBP (Joint Business Plan).</p>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded border border-green-200">
+                            <p class="font-bold text-green-700 mb-1">RESULTADO (R)</p>
+                            <p>Elevação do faturamento para <b>R$ 8 Milhões (+33%)</b> em menos de um ano, melhorando o Mix de Produtos e a margem da empresa.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case 3: Zeiss -->
+                <div class="bg-white rounded-xl shadow border border-slate-200 overflow-hidden">
+                    <div class="bg-indigo-900 p-4 flex justify-between items-center text-white">
+                        <h3 class="font-bold"><i class="fas fa-undo text-yellow-400 mr-2"></i> CASE 3: Turnaround e Dados (Analítico)</h3>
+                        <span class="text-xs bg-white/20 px-2 py-1 rounded">Zeiss Group</span>
+                    </div>
+                    <div class="p-6 grid md:grid-cols-4 gap-4 text-sm">
+                        <div class="bg-slate-50 p-3 rounded">
+                            <p class="font-bold text-blue-600 mb-1">SITUAÇÃO (S)</p>
+                            <p>A Zeiss estava perdendo Market Share em Goiás. A concorrência estava agressiva e o relacionamento com médicos/óticas estava frio.</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded">
+                            <p class="font-bold text-blue-600 mb-1">TAREFA (T)</p>
+                            <p>Recuperar a presença de marca e bater a meta anual que estava atrasada.</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded">
+                            <p class="font-bold text-blue-600 mb-1">AÇÃO (A)</p>
+                            <p>Usei dados de vendas para segmentar a carteira (Curva A, B, C). Parei de visitar quem não comprava e intensifiquei nos clientes "Pareto" (20% que fazem 80%).</p>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded border border-green-200">
+                            <p class="font-bold text-green-700 mb-1">RESULTADO (R)</p>
+                            <p>Recuperação do Market Share em <b>2 meses</b> e superação da meta anual em <b>20%</b>. Recorde de faturamento mensal (R$ 1.8MM).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 20 PERGUNTAS DEEP DIVE (COMPLETO) ================= -->
+        <div id="qa-deep" class="content-section hidden-content">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-slate-800">20 Perguntas de Fogo (Completo)</h2>
+                <p class="text-slate-500">Respostas profundas usando sua biografia real.</p>
+            </header>
+
+            <div class="space-y-4">
+                <!-- 1 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>1. Como você garante a previsibilidade do seu Forecast?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Lucas, eu não acredito em 'feeling', acredito em dados. Na <b>Zeiss</b>, gerenciava 350 pontos de venda. Se eu não tivesse uma gestão rigorosa do funil, eu me perdia. Minha metodologia é a matemática reversa: Olho minha taxa histórica de conversão. Se preciso fechar R$ 100k e minha conversão é 20%, preciso de R$ 500k em propostas na rua. Se tenho R$ 400k, eu não espero o fim do mês: eu corro atrás do gap de R$ 100k no dia 1. É assim que garanto previsibilidade."
+                    </div>
+                </details>
+                <!-- 2 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>2. Fale de uma negociação complexa que você salvou.</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Na <b>Cebrace</b>, tive um cliente industrial (R$ 500k/mês) que queria ir para a concorrência chinesa por preço. Em vez de dar desconto, pedi uma reunião técnica. Fiz um cálculo de quebra e perda de material do concorrente versus o nosso. Provei numa planilha que, embora meu vidro fosse 10% mais caro, o aproveitamento era 15% maior. Salvei a margem vendendo eficiência, não preço."
+                    </div>
+                </details>
+                <!-- 3 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>3. Por que contratar você e não um jovem mais barato?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Pela <b>Credibilidade</b>. O seu cliente é um C-Level ou Diretor Financeiro. Ele não vai abrir os números confidenciais da empresa para alguém inexperiente. Minha bagagem de 20 anos me permite discutir negócios de igual para igual. Além disso, com minha formação em Dados, trago a modernidade que o jovem traria, mas com a casca grossa de quem sabe fechar."
+                    </div>
+                </details>
+                <!-- 4 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>4. Você já falhou? Conte-me.</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Sim. No início da carreira, perdi uma venda grande porque falei demais. Eu estava ansioso para mostrar conhecimento técnico e não deixei o cliente falar a dor dele. Aprendi a lição. Depois disso, estudei a fundo o <b>SPIN Selling</b>. Hoje, passo 80% do tempo ouvindo (Situação, Problema) e 20% propondo (Solução)."
+                    </div>
+                </details>
+                <!-- 5 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>5. Como você venderia BPO para um dono desconfiado?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Eu não vendo 'terceirização', vendo 'Controle'. Eu diria: 'Hoje, se sua funcionária adoece, quem paga os boletos? Com a Alianzo, você contrata um processo, não uma pessoa. Você terá auditoria e dashboards em tempo real. Você terá MAIS controle do seu dinheiro, sem o risco trabalhista.'"
+                    </div>
+                </details>
+                <!-- 6 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>6. O que você fará nos primeiros 30 dias se for contratado?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Imersão total. Vou colar nos top performers para entender o discurso. Vou dominar o CRM (Salesforce/Pipefy) para não errar processo. E, como Farmer, vou mapear a base de clientes inativos ou de baixo ticket para buscar vitórias rápidas (Low Hanging Fruits) de cross-sell."
+                    </div>
+                </details>
+                <!-- 7 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>7. Como você lida com a pressão por metas?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Transformando pressão em ação planejada. Pressão vira ansiedade se você não sabe o que fazer. Eu quebro a meta mensal em semanal e diária. Se estou atrasado na semana 2, eu não me desespero: eu aumento o volume de prospecção ou busco reativar propostas antigas. A ação cura o medo."
+                    </div>
+                </details>
+                <!-- 8 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>8. Defina a diferença entre Característica e Benefício.</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Característica é o que o produto É. Benefício é o que ele FAZ pelo cliente. Exemplo na Alianzo: Característica = 'Temos robôs de automação no BPO'. Benefício = 'Você nunca mais vai pagar multa por boleto atrasado e vai economizar 10 horas do seu tempo por semana'."
+                    </div>
+                </details>
+                <!-- 9 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>9. Como foi sua experiência com CRM na Siagri?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Foi minha escola de venda de tecnologia. Lá aprendi que vender ERP é vender intangível. O CRM era vital porque o ciclo de venda era longo (6 a 12 meses). Se eu não registrasse cada 'follow-up', eu perdia o timing. Sou disciplinado com input de dados."
+                    </div>
+                </details>
+                <!-- 10 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>10. Você prefere trabalhar sozinho ou em equipe (Squad)?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Prefiro Squad. Vendas complexas exigem multidisciplinaridade. Eu sou o ponta de lança comercial, mas preciso do SDR para qualificar e do Técnico/Contador para validar a entrega. Na <b>GM</b>, eu atuava junto com a mesa de crédito. Sei jogar em time."
+                    </div>
+                </details>
+                <!-- 11 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>11. O que te motiva mais: dinheiro ou reconhecimento?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "O Dinheiro é a consequência, o Reconhecimento é o combustível, mas o que me motiva mesmo é a <b>Construção</b>. Ver uma carteira que faturava X passar a faturar 3X (como fiz na Cebrace) é o que me dá orgulho profissional. Quero construir cases na Alianzo."
+                    </div>
+                </details>
+                <!-- 12 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>12. Como você prospectaria um cliente de Holding Patrimonial?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Tocando na dor da Sucessão. Eu buscaria empresários familiares maduros. A abordagem seria: 'Sr. João, o senhor levou 30 anos para construir esse patrimônio. Se o senhor faltar hoje, sua família tem liquidez para pagar 20% de imposto no inventário ou terão que vender imóveis às pressas? A Holding evita essa dilapidação'."
+                    </div>
+                </details>
+                <!-- 13 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>13. Se o cliente disser 'está caro', o que você faz?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Caro comparado a quê? Se ele compara BPO com um estagiário, está caro. Se compara com o risco de uma multa fiscal ou trabalhista, é barato. Eu isolo a objeção e volto para o Valor. 'Sr. Cliente, quanto custa uma hora do seu tempo comercial? O BPO te devolve essas horas'."
+                    </div>
+                </details>
+                <!-- 14 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>14. Conte uma situação onde você teve que demitir um cliente.</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Na <b>Localiza</b>, tinha clientes que davam prejuízo (sinistralidade alta e atraso de pagamento). Tentei renegociar tarifas. Quando não aceitaram, recomendei o encerramento. Vendas tem que ser saudável. Receita sem margem é vaidade."
+                    </div>
+                </details>
+                <!-- 15 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>15. Como você se organiza com ferramentas digitais?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Uso o Google Agenda para Time Blocking (bloco de prospecção, bloco de reunião). Uso CRM para tarefas. E agora, com a faculdade de Dados, estou aprendendo Python e Power BI para fazer minhas próprias análises de carteira. Sou 100% digital."
+                    </div>
+                </details>
+                <!-- 16 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>16. Qual sua maior fraqueza?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Sou muito autocrítico e, às vezes, tenho dificuldade em delegar a parte técnica porque quero garantir a perfeição (perfil Analítico). Estou trabalhando isso confiando mais nos processos da empresa e focando no meu papel comercial."
+                    </div>
+                </details>
+                <!-- 17 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>17. O que você faria se um concorrente oferecesse metade do preço?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Eu perguntaria ao cliente: 'O que eles estão tirando do escopo para custar metade?'. Serviço pela metade do preço geralmente significa metade da entrega ou risco dobrado. Eu reforçaria a segurança da marca Alianzo e os cases de sucesso. Preço se combate com Risco."
+                    </div>
+                </details>
+                <!-- 18 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>18. Como você se mantém atualizado?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Além da faculdade de Ciência de Dados, leio newsletters de mercado (The Brief, Morning Brew) e sigo líderes de Sales Ops como o Thiago Reis (Growth Machine). Vendas mudam rápido, não dá para ficar parado."
+                    </div>
+                </details>
+                <!-- 19 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>19. Descreva um dia perfeito de trabalho para você.</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Começar revisando o CRM e KPIs. Manhã focada em reuniões de diagnóstico (Farmer). Almoço de relacionamento com parceiro. Tarde focada em prospecção e follow-up. Final do dia: CRM atualizado e agenda do dia seguinte pronta. Previsibilidade me traz paz."
+                    </div>
+                </details>
+                <!-- 20 -->
+                <details class="group bg-white rounded-lg shadow-sm border border-slate-200">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 cursor-pointer p-4 bg-slate-50 hover:bg-slate-100">
+                        <span>20. Por que devemos escolher você hoje?</span>
+                        <i class="fas fa-chevron-down text-blue-600"></i>
+                    </summary>
+                    <div class="p-6 text-sm text-slate-600 border-t">
+                        "Porque vocês precisam de alguém que comece a correr no dia 1. Eu tenho a técnica de vendas (SPIN), a experiência de campo (20 anos) e a visão de futuro (Dados) que a Alianzo busca. Eu sou o investimento de menor risco e maior retorno potencial que vocês podem fazer hoje."
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <!-- ================= 12 PERGUNTAS MATADORAS (COMPLETO) ================= -->
+        <div id="reverse-qa" class="content-section hidden-content">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-slate-800">12 Perguntas Matadoras (Completo)</h2>
+                <p class="text-slate-500">O roteiro para você entrevistar os gestores e demonstrar inteligência.</p>
+            </header>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                
+                <!-- Bloco Lucas Paiva -->
+                <div class="bg-white p-6 rounded-xl shadow border-t-4 border-blue-600">
+                    <h3 class="font-bold text-lg mb-4 text-blue-800"><i class="fas fa-user-tie mr-2"></i> Para Lucas Paiva (Processo & Growth)</h3>
+                    <ul class="space-y-4 text-sm text-gray-700">
+                        <li class="bg-blue-50 p-3 rounded">1. "Lucas, vi a aquisição da Ellévti. Já estamos usando a inteligência de dados dela para gerar leads qualificados para o time comercial ou isso ainda está em integração?"</li>
+                        <li class="bg-blue-50 p-3 rounded">2. "Dentro da metodologia Growth Machine, onde está o maior gargalo hoje? Na qualificação do SDR ou na taxa de fechamento do Closer?"</li>
+                        <li class="bg-blue-50 p-3 rounded">3. "Qual é o perfil comportamental do Top Performer da sua equipe hoje? O que ele faz que a média não faz?"</li>
+                        <li class="bg-blue-50 p-3 rounded">4. "Sobre a atribuição de leads: O Farmer recebe leads da base nutrida pelo Marketing ou eu tenho autonomia total para minerar a carteira atual e buscar novas frentes?"</li>
+                        <li class="bg-blue-50 p-3 rounded">5. "Como está estruturada a cadência de vendas hoje? Vocês usam algum software de Sales Engagement ou é tudo via CRM?"</li>
+                        <li class="bg-blue-50 p-3 rounded">6. "Qual é a métrica 'North Star' (Estrela do Norte) da área comercial este ano? É MRR novo, Retenção ou LTV?"</li>
+                    </ul>
+                </div>
+
+                <!-- Bloco Cultura/RH -->
+                <div class="bg-white p-6 rounded-xl shadow border-t-4 border-purple-600">
+                    <h3 class="font-bold text-lg mb-4 text-purple-800"><i class="fas fa-users mr-2"></i> Para Ana/Cultura & Estratégia</h3>
+                    <ul class="space-y-4 text-sm text-gray-700">
+                        <li class="bg-purple-50 p-3 rounded">7. "A Alianzo é GPTW há 4 anos. Com o crescimento acelerado, qual tem sido o maior desafio para manter essa cultura forte?"</li>
+                        <li class="bg-purple-50 p-3 rounded">8. "Como funciona o Onboarding técnico? Existe um treinamento específico para os produtos mais complexos como M&A e Holding?"</li>
+                        <li class="bg-purple-50 p-3 rounded">9. "Qual a visão dos sócios para os próximos 5 anos? O objetivo é expansão geográfica, novas aquisições ou IPO?"</li>
+                        <li class="bg-purple-50 p-3 rounded">10. "Como a área comercial interage com a área técnica (entregas)? Existe um SLA definido para garantir que o que vendemos seja entregue com qualidade?"</li>
+                    </ul>
+                </div>
+
+                <!-- Fechamento -->
+                <div class="md:col-span-2 bg-slate-800 text-white p-6 rounded-xl shadow">
+                    <h3 class="font-bold text-lg mb-4">Perguntas de Fechamento (Ousadas)</h3>
+                    <div class="grid md:grid-cols-2 gap-4 text-sm">
+                        <div class="bg-white/10 p-3 rounded">
+                            11. "Com base na nossa conversa, existe algum ponto na minha experiência que gerou dúvida? Gostaria de esclarecer agora para não deixar incertezas."
+                        </div>
+                        <div class="bg-white/10 p-3 rounded">
+                            12. "Quais são as prioridades críticas para essa cadeira nos primeiros 90 dias? O que seria considerado um 'Sucesso Absoluto' ao final do terceiro mês?"
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= GLOSSÁRIOS TÉCNICOS ================= -->
+        <div id="glossary" class="content-section hidden-content">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-slate-800">Glossários Técnicos</h2>
+                <p class="text-slate-500">Domine a língua da tribo (Lucas Paiva e Alianzo).</p>
+            </header>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                
+                <!-- Glossário Lucas Paiva -->
+                <div class="bg-white rounded-xl shadow border border-slate-200">
+                    <div class="bg-blue-600 p-4 rounded-t-xl">
+                        <h3 class="font-bold text-white"><i class="fas fa-code-branch mr-2"></i> O Idioma "Sales Ops" (Lucas Paiva)</h3>
+                    </div>
+                    <table class="w-full text-sm table-custom">
+                        <tbody>
+                            <tr>
+                                <td class="font-bold text-blue-800">Sales Ops</td>
+                                <td>Operações de Vendas. A engenharia por trás da venda (processos, dados, CRM).</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-blue-800">Growth Machine</td>
+                                <td>Metodologia focada em crescimento previsível. Separa quem prospecta (SDR), quem fecha (Closer) e quem retém (CS).</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-blue-800">MRR</td>
+                                <td><i>Monthly Recurring Revenue</i> (Receita Recorrente Mensal). O valor que entra todo mês de assinaturas. O "Santo Graal" da Alianzo.</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-blue-800">CAC</td>
+                                <td>Custo de Aquisição de Cliente. Quanto custou (Marketing + Vendas) para trazer um cliente novo.</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-blue-800">LTV</td>
+                                <td><i>Lifetime Value</i>. Quanto dinheiro o cliente deixa na empresa durante todo o tempo de contrato.</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-blue-800">Churn</td>
+                                <td>Taxa de cancelamento. O inimigo número 1 de empresas de recorrência.</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-blue-800">SDR / BDR</td>
+                                <td>Pré-vendedores. SDR qualifica leads que chegam (Inbound). BDR vai atrás de leads frios (Outbound).</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-blue-800">Ramp-up</td>
+                                <td>Período de aprendizado até o vendedor atingir a produtividade total e bater a meta cheia.</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-blue-800">Forecast</td>
+                                <td>Previsão de vendas. O quanto você promete que vai fechar no mês baseado no seu funil.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Glossário Alianzo Site -->
+                <div class="bg-white rounded-xl shadow border border-slate-200">
+                    <div class="bg-green-600 p-4 rounded-t-xl">
+                        <h3 class="font-bold text-white"><i class="fas fa-briefcase mr-2"></i> O Idioma "Produtos" (Site Alianzo)</h3>
+                    </div>
+                    <table class="w-full text-sm table-custom">
+                        <tbody>
+                            <tr>
+                                <td class="font-bold text-green-800">BPO Financeiro</td>
+                                <td><i>Business Process Outsourcing</i>. Terceirização da gestão financeira (contas a pagar/receber).</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-green-800">Holding Patrimonial</td>
+                                <td>Empresa criada para gerir bens próprios. Foco em proteção patrimonial e sucessão familiar.</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-green-800">M&A</td>
+                                <td><i>Mergers and Acquisitions</i> (Fusões e Aquisições). Processo de compra ou venda de empresas.</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-green-800">Valuation</td>
+                                <td>Cálculo de quanto vale uma empresa. Essencial para processos de M&A.</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-green-800">FIDC</td>
+                                <td>Fundo de Investimento em Direitos Creditórios. Estrutura para antecipar recebíveis (transformar boleto futuro em dinheiro hoje).</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-green-800">Due Diligence</td>
+                                <td>Diligência Prévia. Uma auditoria profunda feita antes de comprar uma empresa para ver se não há "esqueletos no armário".</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-green-800">Compliance</td>
+                                <td>Estar em conformidade com leis e normas. Fundamental para serviços de Auditoria.</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold text-green-800">Recuperação Tributária</td>
+                                <td>Analisar o passado da empresa para encontrar impostos pagos a mais e pedir o dinheiro de volta ao governo.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PRODUTOS DEEP DIVE (MANTIDO) ================= -->
+        <div id="products" class="content-section hidden-content">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-slate-800">Treinamento de Produtos (Deep Dive)</h2>
+                <p class="text-slate-500">O que é, para quem é e como vender.</p>
+            </header>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- BPO Financeiro -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover-card">
+                    <div class="h-2 bg-blue-500"></div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg mb-2 text-slate-800">BPO Financeiro</h3>
+                        <p class="text-xs text-gray-500 mb-4 uppercase font-bold">Terceirização de Processos</p>
+                        <div class="space-y-3 text-sm">
+                            <p><b>O que é:</b> Nós operamos o financeiro do cliente. Pagamos, recebemos, conciliamos.</p>
+                            <div class="bg-slate-50 p-2 rounded">
+                                <p class="font-bold text-xs text-blue-600">A DOR DO CLIENTE:</p>
+                                <p class="text-xs">"Meu financeiro é bagunçado, tenho medo de roubo, perco tempo pagando contas."</p>
+                            </div>
+                            <div class="bg-green-50 p-2 rounded border border-green-100">
+                                <p class="font-bold text-xs text-green-700">SEU PITCH:</p>
+                                <p class="text-xs">"Transforme custo fixo em variável. Tenha processos de multinacional na sua PME."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Holding Patrimonial -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover-card">
+                    <div class="h-2 bg-yellow-500"></div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg mb-2 text-slate-800">Holding Patrimonial</h3>
+                        <p class="text-xs text-gray-500 mb-4 uppercase font-bold">Proteção & Sucessão</p>
+                        <div class="space-y-3 text-sm">
+                            <p><b>O que é:</b> CNPJ criado para ser dono dos bens da família. Evita inventário caro.</p>
+                            <div class="bg-slate-50 p-2 rounded">
+                                <p class="font-bold text-xs text-blue-600">A DOR DO CLIENTE:</p>
+                                <p class="text-xs">"Se eu morrer, minha família vai gastar 20% do patrimônio com inventário e brigar pelos bens."</p>
+                            </div>
+                            <div class="bg-green-50 p-2 rounded border border-green-100">
+                                <p class="font-bold text-xs text-green-700">SEU PITCH:</p>
+                                <p class="text-xs">"Proteja o legado que você levou a vida para construir. Economize impostos em vida e evite brigas na morte."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- M&A -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover-card">
+                    <div class="h-2 bg-purple-500"></div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg mb-2 text-slate-800">M&A (Fusões e Aquisições)</h3>
+                        <p class="text-xs text-gray-500 mb-4 uppercase font-bold">Venda de Empresa</p>
+                        <div class="space-y-3 text-sm">
+                            <p><b>O que é:</b> Preparar a empresa para ser vendida (Valuation) ou comprar outra.</p>
+                            <div class="bg-slate-50 p-2 rounded">
+                                <p class="font-bold text-xs text-blue-600">A DOR DO CLIENTE:</p>
+                                <p class="text-xs">"Estou cansado, quero aposentar e vender meu negócio, mas não sei quanto vale."</p>
+                            </div>
+                            <div class="bg-green-50 p-2 rounded border border-green-100">
+                                <p class="font-bold text-xs text-green-700">SEU PITCH:</p>
+                                <p class="text-xs">"Prepare sua empresa para o maior cheque da sua vida. Não deixe dinheiro na mesa na hora de vender."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <!-- Auditoria -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover-card">
+                    <div class="h-2 bg-red-500"></div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg mb-2 text-slate-800">Auditoria</h3>
+                        <p class="text-xs text-gray-500 mb-4 uppercase font-bold">Compliance & Segurança</p>
+                        
+                        <div class="space-y-3 text-sm">
+                            <p><b>O que é:</b> Revisão independente para garantir que os números são reais.</p>
+                            <div class="bg-slate-50 p-2 rounded">
+                                <p class="font-bold text-xs text-blue-600">A DOR DO CLIENTE:</p>
+                                <p class="text-xs">"Preciso pegar empréstimo no banco ou trazer um sócio, mas eles não confiam nos meus números."</p>
+                            </div>
+                            <div class="bg-green-50 p-2 rounded border border-green-100">
+                                <p class="font-bold text-xs text-green-700">SEU PITCH:</p>
+                                <p class="text-xs">"Auditoria é o selo de qualidade que abre portas bancárias e de investimento."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controladoria -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover-card">
+                    <div class="h-2 bg-orange-500"></div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg mb-2 text-slate-800">Controladoria</h3>
+                        <p class="text-xs text-gray-500 mb-4 uppercase font-bold">Gestão de Performance</p>
+                        
+                        <div class="space-y-3 text-sm">
+                            <p><b>O que é:</b> O GPS da empresa. Orçamento vs Realizado.</p>
+                            <div class="bg-slate-50 p-2 rounded">
+                                <p class="font-bold text-xs text-blue-600">A DOR DO CLIENTE:</p>
+                                <p class="text-xs">"Eu vendo bem, mas não vejo a cor do dinheiro no fim do mês. Onde está indo o lucro?"</p>
+                            </div>
+                            <div class="bg-green-50 p-2 rounded border border-green-100">
+                                <p class="font-bold text-xs text-green-700">SEU PITCH:</p>
+                                <p class="text-xs">"Pare de dirigir no escuro. A controladoria te diz exatamente onde cortar custo e onde investir."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PLANO 5W2H (MANTIDO) ================= -->
+        <div id="5w2h" class="content-section hidden-content">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-slate-800">Plano de Ataque 5W2H (90 Dias)</h2>
+                <p class="text-slate-500">Execução detalhada para impressionar no Ramp-up.</p>
+            </header>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm table-custom">
+                        <thead>
+                            <tr>
+                                <th>WHAT (O Que)</th>
+                                <th>WHY (Por Que)</th>
+                                <th>HOW (Como)</th>
+                                <th>WHEN (Quando)</th>
+                                <th>KPI (Meta)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Mês 1 -->
+                            <tr class="bg-blue-50">
+                                <td colspan="5" class="font-bold text-blue-800 text-center">MÊS 1: IMERSÃO E DIAGNÓSTICO</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold">Domínio do Playbook e CRM</td>
+                                <td class="text-gray-600">Seguir o processo Growth Machine sem erros.</td>
+                                <td class="text-gray-600">Estudo diário + Treinamento Sales Ops.</td>
+                                <td>Semana 1-2</td>
+                                <td class="font-bold text-green-600">100% CRM preenchido</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold">Shadowing Top Performers</td>
+                                <td class="text-gray-600">Modelar o discurso que converte.</td>
+                                <td class="text-gray-600">Ouvinte em 10 reuniões.</td>
+                                <td>Semana 2-3</td>
+                                <td class="font-bold text-green-600">Relatório de Aprendizados</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold">Mapeamento Farmer</td>
+                                <td class="text-gray-600">Identificar vendas fáceis (Cross-sell).</td>
+                                <td class="text-gray-600">Cruzar base Contábil sem BPO.</td>
+                                <td>Semana 3-4</td>
+                                <td class="font-bold text-green-600">Lista de 20 Clientes</td>
+                            </tr>
+
+                            <!-- Mês 2 -->
+                            <tr class="bg-purple-50">
+                                <td colspan="5" class="font-bold text-purple-800 text-center">MÊS 2: TRAÇÃO E CROSS-SELL</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold">Campanha de Upsell</td>
+                                <td class="text-gray-600">Gerar receita rápida (CAC zero).</td>
+                                <td class="text-gray-600">Ligar oferecendo diagnóstico gratuito.</td>
+                                <td>Semana 5-8</td>
+                                <td class="font-bold text-green-600">5 Propostas Enviadas</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold">Primeira Venda Complexa</td>
+                                <td class="text-gray-600">Validar autonomia.</td>
+                                <td class="text-gray-600">Ciclo completo sem ajuda.</td>
+                                <td>Semana 6-8</td>
+                                <td class="font-bold text-green-600">1 Contrato Fechado</td>
+                            </tr>
+
+                            <!-- Mês 3 -->
+                            <tr class="bg-emerald-50">
+                                <td colspan="5" class="font-bold text-emerald-800 text-center">MÊS 3: PERFORMANCE E DADOS</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold">Atingimento de Meta</td>
+                                <td class="text-gray-600">Provar ROI e fim do Ramp-up.</td>
+                                <td class="text-gray-600">Gestão de pipeline 3x a meta.</td>
+                                <td>Semana 9-12</td>
+                                <td class="font-bold text-green-600">100% da Meta</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold">Análise de Dados da Carteira</td>
+                                <td class="text-gray-600">Diferencial "Rubem Data Science".</td>
+                                <td class="text-gray-600">Report em Power BI de ganhos/perdas.</td>
+                                <td>Semana 12</td>
+                                <td class="font-bold text-green-600">Apresentação Estratégica</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function switchTab(tabId) {
+            // Esconde todas as seções
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.classList.remove('visible-content');
+                el.classList.add('hidden-content');
+            });
+            // Mostra a seção alvo
+            const target = document.getElementById(tabId);
+            target.classList.remove('hidden-content');
+            setTimeout(() => {
+                target.classList.add('visible-content');
+            }, 10);
+
+            // Atualiza navegação
+            document.querySelectorAll('nav a').forEach(el => {
+                el.classList.remove('active-nav', 'text-blue-600', 'bg-gray-50');
+                el.classList.add('text-gray-600');
+            });
+            const activeNav = document.getElementById('nav-' + tabId);
+            activeNav.classList.add('active-nav', 'text-blue-600');
+            activeNav.classList.remove('text-gray-600');
+
+            // Fecha menu mobile
+            if(window.innerWidth < 768) {
+                document.querySelector('.sidebar').classList.add('hidden');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('absolute');
+            sidebar.classList.toggle('h-full');
+            sidebar.classList.toggle('w-full');
+        }
+    </script>
+</body>
+</html>
